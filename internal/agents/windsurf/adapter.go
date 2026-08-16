@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"strings"
 
 	"github.com/gentleman-programming/gentle-ai/v5/internal/agents/capabilitymanifest"
 	"github.com/gentleman-programming/gentle-ai/v5/internal/model"
@@ -105,22 +106,24 @@ func (a *Adapter) windsurfUserDir(homeDir string) string {
 // the application name "Windsurf" for "Code". goos is injected so
 // backup.WithConfigRoots can admit %APPDATA%\Windsurf\User as a restore root
 // when %APPDATA% is redirected outside the profile (issue #6029).
+//
+// An absolute APPDATA or XDG_CONFIG_HOME wins for any home, which is what keeps
+// a redirected profile addressable for backup.WithConfigRoots. The adapters
+// that must stay contained under a custom root say so themselves.
 func UserDir(homeDir, goos string) string {
 	switch goos {
 	case "darwin":
 		return filepath.Join(homeDir, "Library", "Application Support", "Windsurf", "User")
 	case "windows":
-		appData := os.Getenv("APPDATA")
-		if appData == "" {
-			appData = filepath.Join(homeDir, "AppData", "Roaming")
+		if appData := strings.TrimSpace(os.Getenv("APPDATA")); filepath.IsAbs(appData) {
+			return filepath.Join(appData, "Windsurf", "User")
 		}
-		return filepath.Join(appData, "Windsurf", "User")
+		return filepath.Join(homeDir, "AppData", "Roaming", "Windsurf", "User")
 	default: // linux and others
-		xdgConfigHome := os.Getenv("XDG_CONFIG_HOME")
-		if xdgConfigHome == "" {
-			xdgConfigHome = filepath.Join(homeDir, ".config")
+		if xdgConfigHome := strings.TrimSpace(os.Getenv("XDG_CONFIG_HOME")); filepath.IsAbs(xdgConfigHome) {
+			return filepath.Join(xdgConfigHome, "Windsurf", "User")
 		}
-		return filepath.Join(xdgConfigHome, "Windsurf", "User")
+		return filepath.Join(homeDir, ".config", "Windsurf", "User")
 	}
 }
 
@@ -201,4 +204,13 @@ func defaultStat(path string) statResult {
 		return statResult{err: err}
 	}
 	return statResult{isDir: info.IsDir()}
+}
+
+// isRealUserHome reports whether homeDir is the current user's actual home
+// directory — the only case where process-wide environment overrides may
+// legitimately steer config resolution away from homeDir.
+func isRealUserHome(homeDir string) bool {
+	userHome, err := os.UserHomeDir()
+
+	return err == nil && filepath.Clean(homeDir) == filepath.Clean(userHome)
 }
