@@ -2,20 +2,20 @@ package update
 
 import "testing"
 
-// TestGentleAISourceInstallCommandSameMajorStaysV4 pins current-major
+// TestGentleAISourceInstallCommandSameMajorStaysV5 pins current-major
 // stable behavior: an unresolved beta commit cannot produce a safe source
 // command without its validated module path.
-func TestGentleAISourceInstallCommandSameMajorStaysV4(t *testing.T) {
+func TestGentleAISourceInstallCommandSameMajorStaysV5(t *testing.T) {
 	origRunning := runningGoMajor
 	t.Cleanup(func() { runningGoMajor = origRunning })
-	runningGoMajor = func() int { return 4 }
+	runningGoMajor = func() int { return 5 }
 
 	tests := []struct {
 		name    string
 		version string
 		want    string
 	}{
-		{name: "empty version uses @latest with running major /v4", version: "", want: "go install github.com/gentleman-programming/gentle-ai/v4/cmd/gentle-ai@latest"},
+		{name: "empty version uses @latest with running major /v5", version: "", want: "go install github.com/gentleman-programming/gentle-ai/v5/cmd/gentle-ai@latest"},
 		{name: "unresolved beta commit has no safe source command", version: "main@972997650b51", want: ""},
 		{name: "v4.0.0 uses @v4.0.0 with /v4", version: "v4.0.0", want: "go install github.com/gentleman-programming/gentle-ai/v4/cmd/gentle-ai@v4.0.0"},
 		{name: "4.0.0 (no v prefix) uses @v4.0.0 with /v4", version: "4.0.0", want: "go install github.com/gentleman-programming/gentle-ai/v4/cmd/gentle-ai@v4.0.0"},
