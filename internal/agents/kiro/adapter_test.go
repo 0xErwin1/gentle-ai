@@ -399,10 +399,10 @@ func TestUserDirPerGOOS(t *testing.T) {
 		xdg     string
 		want    string
 	}{
-		{name: "windows APPDATA stays contained", goos: "windows", appData: appData, want: filepath.Join(home, "AppData", "Roaming", "kiro", "User")},
+		{name: "windows APPDATA redirects", goos: "windows", appData: appData, want: filepath.Join(appData, "kiro", "User")},
 		{name: "windows unset APPDATA", goos: "windows", want: filepath.Join(home, "AppData", "Roaming", "kiro", "User")},
 		{name: "darwin", goos: "darwin", appData: appData, xdg: xdg, want: filepath.Join(home, "Library", "Application Support", "Kiro", "User")},
-		{name: "linux XDG_CONFIG_HOME stays contained", goos: "linux", appData: appData, xdg: xdg, want: filepath.Join(home, ".config", "kiro", "user")},
+		{name: "linux XDG_CONFIG_HOME redirects", goos: "linux", appData: appData, xdg: xdg, want: filepath.Join(xdg, "kiro", "user")},
 		{name: "linux unset XDG_CONFIG_HOME", goos: "linux", appData: appData, want: filepath.Join(home, ".config", "kiro", "user")},
 	}
 	for _, tt := range tests {

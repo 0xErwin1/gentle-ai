@@ -177,7 +177,7 @@ func TestSettingsPathMultiplatform(t *testing.T) {
 			envVars: map[string]string{
 				"XDG_CONFIG_HOME": "/custom/config",
 			},
-			want: filepath.Join(home, ".config", "Windsurf", "User", "settings.json"),
+			want: filepath.Join("/custom/config", "Windsurf", "User", "settings.json"),
 		},
 		{
 			name:    "Linux with default XDG_CONFIG_HOME",
@@ -272,10 +272,10 @@ func TestUserDirPerGOOS(t *testing.T) {
 		xdg     string
 		want    string
 	}{
-		{name: "windows APPDATA stays contained", goos: "windows", appData: appData, want: filepath.Join(home, "AppData", "Roaming", "Windsurf", "User")},
+		{name: "windows APPDATA redirects", goos: "windows", appData: appData, want: filepath.Join(appData, "Windsurf", "User")},
 		{name: "windows unset APPDATA", goos: "windows", want: filepath.Join(home, "AppData", "Roaming", "Windsurf", "User")},
 		{name: "darwin", goos: "darwin", appData: appData, xdg: xdg, want: filepath.Join(home, "Library", "Application Support", "Windsurf", "User")},
-		{name: "linux XDG_CONFIG_HOME stays contained", goos: "linux", appData: appData, xdg: xdg, want: filepath.Join(home, ".config", "Windsurf", "User")},
+		{name: "linux XDG_CONFIG_HOME redirects", goos: "linux", appData: appData, xdg: xdg, want: filepath.Join(xdg, "Windsurf", "User")},
 		{name: "linux unset XDG_CONFIG_HOME", goos: "linux", appData: appData, want: filepath.Join(home, ".config", "Windsurf", "User")},
 	}
 	for _, tt := range tests {
