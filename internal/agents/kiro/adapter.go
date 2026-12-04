@@ -171,13 +171,13 @@ func UserDir(homeDir, goos string) string {
 		return filepath.Join(homeDir, "Library", "Application Support", "Kiro", "User")
 	case "windows":
 		// Windows: %APPDATA%/kiro/User/
-		if appData := strings.TrimSpace(os.Getenv("APPDATA")); filepath.IsAbs(appData) && isRealUserHome(homeDir) {
+		if appData := strings.TrimSpace(os.Getenv("APPDATA")); filepath.IsAbs(appData) {
 			return filepath.Join(appData, "kiro", "User")
 		}
 		return filepath.Join(homeDir, "AppData", "Roaming", "kiro", "User")
 	default:
 		// Linux and others: ~/.config/kiro/user (respects XDG_CONFIG_HOME)
-		if xdgConfigHome := strings.TrimSpace(os.Getenv("XDG_CONFIG_HOME")); filepath.IsAbs(xdgConfigHome) && isRealUserHome(homeDir) {
+		if xdgConfigHome := strings.TrimSpace(os.Getenv("XDG_CONFIG_HOME")); filepath.IsAbs(xdgConfigHome) {
 			return filepath.Join(xdgConfigHome, "kiro", "user")
 		}
 		return filepath.Join(homeDir, ".config", "kiro", "user")
