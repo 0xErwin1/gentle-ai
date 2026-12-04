@@ -107,21 +107,20 @@ func (a *Adapter) windsurfUserDir(homeDir string) string {
 // backup.WithConfigRoots can admit %APPDATA%\Windsurf\User as a restore root
 // when %APPDATA% is redirected outside the profile (issue #6029).
 //
-// Environment overrides (XDG_CONFIG_HOME, APPDATA) are honored only when
-// homeDir is the real user home: a caller that passes a custom installation
-// root (sandboxed installs, staging, tests) must stay contained inside that
-// root, so ambient environment can never redirect a write outside it.
+// An absolute APPDATA or XDG_CONFIG_HOME wins for any home, which is what keeps
+// a redirected profile addressable for backup.WithConfigRoots. The adapters
+// that must stay contained under a custom root say so themselves.
 func UserDir(homeDir, goos string) string {
 	switch goos {
 	case "darwin":
 		return filepath.Join(homeDir, "Library", "Application Support", "Windsurf", "User")
 	case "windows":
-		if appData := strings.TrimSpace(os.Getenv("APPDATA")); filepath.IsAbs(appData) && isRealUserHome(homeDir) {
+		if appData := strings.TrimSpace(os.Getenv("APPDATA")); filepath.IsAbs(appData) {
 			return filepath.Join(appData, "Windsurf", "User")
 		}
 		return filepath.Join(homeDir, "AppData", "Roaming", "Windsurf", "User")
 	default: // linux and others
-		if xdgConfigHome := strings.TrimSpace(os.Getenv("XDG_CONFIG_HOME")); filepath.IsAbs(xdgConfigHome) && isRealUserHome(homeDir) {
+		if xdgConfigHome := strings.TrimSpace(os.Getenv("XDG_CONFIG_HOME")); filepath.IsAbs(xdgConfigHome) {
 			return filepath.Join(xdgConfigHome, "Windsurf", "User")
 		}
 		return filepath.Join(homeDir, ".config", "Windsurf", "User")
