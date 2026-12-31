@@ -156,6 +156,9 @@ var installFlagsParity = map[string]parityDisposition{
 	"OpenCodeBackgroundSubagentsSet": exempt("flag-presence companion to OpenCodeBackgroundSubagents"),
 	"PiBackgroundSubagentsSet":       exempt("flag-presence companion to PiBackgroundSubagents"),
 	"PiExcludePackages":              exempt("install-time skip of managed Pi packages; never persisted, and the contract leaves Pi package installation to its consumer"),
+	// Anonymous telemetry is a machine-level privacy preference the installer
+	// saves before any step; the declarative document does not carry it.
+	"NoTelemetry": exempt("machine-level telemetry opt-out the installer saves before any step; the declarative document does not carry it"),
 	// The pilot the flag opts a global Claude install into is one-shot: the
 	// module ledger it installs is detected on disk, and sync continues it
 	// without the flag, so the durable state lives in the ledger, not in the
